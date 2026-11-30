@@ -1,3 +1,4 @@
+import httpx
 import pandas as pd
 
 from src.config import ID_COLUMN, TARGET
@@ -18,3 +19,14 @@ def to_payload(record: dict) -> dict:
     payload["TotalCharges"] = float(total_charges) if total_charges else 0.0
 
     return payload
+
+def send_traffic(df: pd.DataFrame, url: str) -> list[float]:
+    probabilities = []
+
+    with httpx.Client() as client:
+        for record in df.to_dict("records"):
+            response = client.post(url, json=to_payload(record))
+            response.raise_for_status()
+            probabilities.append(response.json()["churn_probability"])
+
+    return probabilities
