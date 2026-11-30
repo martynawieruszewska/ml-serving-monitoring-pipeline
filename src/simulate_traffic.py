@@ -20,6 +20,7 @@ def to_payload(record: dict) -> dict:
 
     return payload
 
+
 def send_traffic(df: pd.DataFrame, url: str) -> list[float]:
     probabilities = []
 
