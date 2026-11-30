@@ -1,6 +1,7 @@
 import pandas as pd
 
-from src.simulate_traffic import apply_drift
+from src.schemas import CustomerFeatures
+from src.simulate_traffic import apply_drift, to_payload
 
 
 def make_raw_traffic():
@@ -50,3 +51,74 @@ def test_factor_of_one_returns_identical_data():
     drifted = apply_drift(df, monthly_charges_factor=1.0)
 
     pd.testing.assert_frame_equal(drifted, df)
+
+
+def make_raw_record(**overrides):
+    # A full row as read from the raw CSV, including customerID, Churn and TotalCharges as a string.
+    record = {
+        "customerID": "7590-VHVEG",
+        "gender": "Female",
+        "SeniorCitizen": 0,
+        "Partner": "Yes",
+        "Dependents": "No",
+        "tenure": 1,
+        "PhoneService": "No",
+        "MultipleLines": "No phone service",
+        "InternetService": "DSL",
+        "OnlineSecurity": "No",
+        "OnlineBackup": "Yes",
+        "DeviceProtection": "No",
+        "TechSupport": "No",
+        "StreamingTV": "No",
+        "StreamingMovies": "No",
+        "Contract": "Month-to-month",
+        "PaperlessBilling": "Yes",
+        "PaymentMethod": "Electronic check",
+        "MonthlyCharges": 29.85,
+        "TotalCharges": "29.85",
+        "Churn": "No",
+    }
+    record.update(overrides)
+    return record
+
+
+def test_payload_drops_id_and_target_and_keeps_other_fields():
+    record = make_raw_record()
+
+    payload = to_payload(record)
+
+    assert "customerID" not in payload
+    assert "Churn" not in payload
+    expected_keys = set(record) - {"customerID", "Churn"}
+    assert set(payload) == expected_keys
+    for key in expected_keys - {"TotalCharges"}:
+        assert payload[key] == record[key]
+
+
+def test_payload_converts_total_charges_string_to_float():
+    payload = to_payload(make_raw_record(TotalCharges="29.85"))
+
+    assert isinstance(payload["TotalCharges"], float)
+    assert payload["TotalCharges"] == 29.85
+
+
+def test_payload_converts_blank_total_charges_to_zero():
+    # New customers (tenure 0) have " " as TotalCharges in the raw CSV.
+    payload = to_payload(make_raw_record(tenure=0, TotalCharges=" "))
+
+    assert payload["TotalCharges"] == 0.0
+
+
+def test_payload_does_not_modify_input_record():
+    record = make_raw_record()
+    original = dict(record)
+
+    to_payload(record)
+
+    assert record == original
+
+
+def test_payload_from_full_record_passes_schema_validation():
+    payload = to_payload(make_raw_record())
+
+    CustomerFeatures.model_validate(payload)
