@@ -58,7 +58,7 @@ def paths(tmp_path, monkeypatch):
     monkeypatch.setattr(drift, "DB_PATH", db_path)
     monkeypatch.setattr(drift, "TRAINING_DATA_PATH", training_path)
     monkeypatch.setattr(retrain, "TRAINING_DATA_PATH", training_path)
-    monkeypatch.setattr(retrain, "PRODUCTION_DATA_PATH", production_path)
+    monkeypatch.setattr(retrain, "LABELED_TRAFFIC_PATH", production_path)
     monkeypatch.setattr(retrain, "MODEL_PATH", model_path)
 
     db.init_db()
