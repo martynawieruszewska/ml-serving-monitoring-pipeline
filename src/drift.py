@@ -39,3 +39,7 @@ def check_drift() -> dict:
             print(f"no drift in feature {feature} (p={p_value:.4f})")
 
     return results
+
+
+if __name__ == "__main__":
+    check_drift()
