@@ -1,6 +1,5 @@
 import json
 
-import joblib
 import pandas as pd
 from sklearn.metrics import (
     f1_score,
@@ -13,8 +12,6 @@ from sklearn.model_selection import train_test_split
 from src.config import (
     ID_COLUMN,
     METRICS_PATH,
-    MODEL_PATH,
-    MODELS_DIR,
     PRODUCTION_DATA_PATH,
     PRODUCTION_SIZE,
     RANDOM_STATE,
@@ -25,6 +22,7 @@ from src.config import (
     TEST_SIZE,
     TRAINING_DATA_PATH,
 )
+from src.model_store import save_model
 from src.preprocessing import (
     build_pipeline,
 )
@@ -67,11 +65,10 @@ def main() -> None:
         json.dump(metrics, f, indent=2)
         f.write("\n")
 
-    MODELS_DIR.mkdir(parents=True, exist_ok=True)
-    joblib.dump(pipeline, MODEL_PATH)
+    version = save_model(pipeline)
 
     print(f"Metrics saved to {METRICS_PATH}")
-    print(f"Model saved to {MODEL_PATH}")
+    print(f"Model saved as version {version}")
 
 
 if __name__ == "__main__":

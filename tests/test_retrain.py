@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src import db, drift, retrain
+from src import db, drift, model_store, retrain
 from src.config import CATEGORICAL_FEATURES, ID_COLUMN, NUMERIC_FEATURES, TARGET
 
 CATEGORY_VALUES = {
@@ -59,7 +59,9 @@ def paths(tmp_path, monkeypatch):
     monkeypatch.setattr(drift, "TRAINING_DATA_PATH", training_path)
     monkeypatch.setattr(retrain, "TRAINING_DATA_PATH", training_path)
     monkeypatch.setattr(retrain, "LABELED_TRAFFIC_PATH", production_path)
-    monkeypatch.setattr(retrain, "MODEL_PATH", model_path)
+    monkeypatch.setattr(model_store, "MODELS_DIR", tmp_path)
+    monkeypatch.setattr(model_store, "MODEL_PATH", model_path)
+    monkeypatch.setattr(model_store, "MODEL_METADATA_PATH", tmp_path / "model_metadata.json")
 
     db.init_db()
     return {
