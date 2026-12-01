@@ -83,6 +83,7 @@ def log_traffic(df, monthly_factor=1.0):
             },
             0.5,
             False,
+            model_version="v1",
         )
 
 

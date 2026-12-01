@@ -36,6 +36,7 @@ def log_traffic(tenure, monthly):
             {"tenure": int(t), "MonthlyCharges": float(m), "TotalCharges": float(t * m)},
             0.5,
             False,
+            model_version="v1",
         )
 
 
