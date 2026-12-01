@@ -55,7 +55,7 @@ def retrain():
         print("Challenger is worse than champion, keeping the current model")
         return
 
-    version = save_model(challenger)
+    version = save_model(challenger, challenger_metrics)
     df.to_csv(TRAINING_DATA_PATH, index=False)
     print(f"Challenger promoted to production as version {version}")
 

@@ -52,7 +52,7 @@ def main() -> None:
         json.dump(metrics, f, indent=2)
         f.write("\n")
 
-    version = save_model(pipeline)
+    version = save_model(pipeline, metrics)
 
     print(f"Metrics saved to {METRICS_PATH}")
     print(f"Model saved as version {version}")
