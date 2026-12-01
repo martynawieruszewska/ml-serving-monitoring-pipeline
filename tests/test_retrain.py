@@ -64,6 +64,7 @@ def paths(tmp_path, monkeypatch):
     monkeypatch.setattr(model_store, "MODELS_DIR", tmp_path)
     monkeypatch.setattr(model_store, "MODEL_PATH", model_path)
     monkeypatch.setattr(model_store, "MODEL_METADATA_PATH", tmp_path / "model_metadata.json")
+    monkeypatch.setattr(model_store, "MODEL_ARCHIVE_DIR", tmp_path / "archive")
 
     db.init_db()
     return {

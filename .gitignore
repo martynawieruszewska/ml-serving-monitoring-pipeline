@@ -10,6 +10,7 @@ data/training_data.csv
 models/*.pkl
 *.db
 models/*.json
+models/archive/
 
 # system / IDE
 .DS_Store
