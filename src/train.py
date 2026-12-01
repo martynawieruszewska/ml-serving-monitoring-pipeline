@@ -1,12 +1,6 @@
 import json
 
 import pandas as pd
-from sklearn.metrics import (
-    f1_score,
-    precision_score,
-    recall_score,
-    roc_auc_score,
-)
 from sklearn.model_selection import train_test_split
 
 from src.config import (
@@ -22,6 +16,7 @@ from src.config import (
     TEST_SIZE,
     TRAINING_DATA_PATH,
 )
+from src.evaluation import evaluate_model
 from src.model_store import save_model
 from src.preprocessing import (
     build_pipeline,
@@ -49,15 +44,7 @@ def main() -> None:
     pipeline = build_pipeline()
     pipeline.fit(X_train, y_train)
 
-    y_proba = pipeline.predict_proba(X_test)[:, 1]
-    y_pred = pipeline.predict(X_test)
-
-    metrics = {
-        "roc_auc": round(roc_auc_score(y_test, y_proba), 4),
-        "precision": round(precision_score(y_test, y_pred), 4),
-        "recall": round(recall_score(y_test, y_pred), 4),
-        "f1": round(f1_score(y_test, y_pred), 4),
-    }
+    metrics = evaluate_model(pipeline, X_test, y_test)
     print(metrics)
 
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
