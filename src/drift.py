@@ -4,7 +4,7 @@ import sqlite3
 import pandas as pd
 from scipy.stats import ks_2samp
 
-from src.config import DB_PATH, DRIFT_P_VALUE_THRESHOLD, NUMERIC_FEATURES, TRAINING_DATA_PATH
+from src.config import DB_PATH, DRIFT_P_VALUE_THRESHOLD, MIN_LOGGED_PREDICTIONS, NUMERIC_FEATURES, TRAINING_DATA_PATH
 from src.model_store import current_model_version
 from src.preprocessing import clean_data
 
@@ -29,8 +29,11 @@ def check_drift() -> dict:
     model_version = current_model_version()
     logged = load_logged_inputs(model_version)
 
-    if logged.empty:
-        print(f"No predictions logged for model {model_version} yet. If you just retrained, restart the API.")
+    if len(logged) < MIN_LOGGED_PREDICTIONS:
+        print(
+            f"Only {len(logged)} predictions logged for model {model_version}, "
+            f"need at least {MIN_LOGGED_PREDICTIONS} to check drift. If you just retrained, restart the API."
+        )
         return {}
 
     reference = clean_data(pd.read_csv(TRAINING_DATA_PATH))

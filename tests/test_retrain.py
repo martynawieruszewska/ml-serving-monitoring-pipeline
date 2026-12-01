@@ -59,6 +59,7 @@ def paths(tmp_path, monkeypatch):
     monkeypatch.setattr(drift, "TRAINING_DATA_PATH", training_path)
     monkeypatch.setattr(retrain, "TRAINING_DATA_PATH", training_path)
     monkeypatch.setattr(drift, "current_model_version", lambda: "v1")
+    monkeypatch.setattr(drift, "MIN_LOGGED_PREDICTIONS", 100)
     monkeypatch.setattr(retrain, "LABELED_TRAFFIC_PATH", production_path)
     monkeypatch.setattr(model_store, "MODELS_DIR", tmp_path)
     monkeypatch.setattr(model_store, "MODEL_PATH", model_path)

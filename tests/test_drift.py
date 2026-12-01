@@ -26,6 +26,7 @@ def rng(tmp_path, monkeypatch):
     monkeypatch.setattr(drift, "DB_PATH", db_path)
     monkeypatch.setattr(drift, "TRAINING_DATA_PATH", training_path)
     monkeypatch.setattr(drift, "current_model_version", lambda: "v1")
+    monkeypatch.setattr(drift, "MIN_LOGGED_PREDICTIONS", 100)
 
     db.init_db()
     return rng
@@ -81,3 +82,22 @@ def test_check_drift_returns_empty_dict_when_current_version_has_no_logs(rng):
     results = drift.check_drift()
 
     assert results == {}
+
+
+def test_check_drift_returns_empty_dict_below_min_logged_predictions(rng):
+    # Clearly shifted traffic, but one log short of the minimum, so the KS test must not run.
+    n = drift.MIN_LOGGED_PREDICTIONS - 1
+    log_traffic(rng.integers(0, 73, size=n), rng.uniform(20, 120, size=n) * 2)
+
+    results = drift.check_drift()
+
+    assert results == {}
+
+
+def test_check_drift_runs_at_exactly_min_logged_predictions(rng):
+    n = drift.MIN_LOGGED_PREDICTIONS
+    log_traffic(rng.integers(0, 73, size=n), rng.uniform(20, 120, size=n) * 2)
+
+    results = drift.check_drift()
+
+    assert results["MonthlyCharges"]
