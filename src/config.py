@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -44,7 +45,7 @@ TEST_SIZE = 0.25
 HOLDOUT_SIZE = 0.25
 
 DB_PATH = ROOT / "data" / "predictions.db"
-API_URL = "http://127.0.0.1:8000/predict"
+API_URL = os.environ.get("API_URL", "http://127.0.0.1:8000/predict")
 
 THRESHOLD = 0.5
 DRIFT_P_VALUE_THRESHOLD = 0.05
