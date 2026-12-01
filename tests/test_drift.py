@@ -25,6 +25,7 @@ def rng(tmp_path, monkeypatch):
     monkeypatch.setattr(db, "DB_PATH", db_path)
     monkeypatch.setattr(drift, "DB_PATH", db_path)
     monkeypatch.setattr(drift, "TRAINING_DATA_PATH", training_path)
+    monkeypatch.setattr(drift, "current_model_version", lambda: "v1")
 
     db.init_db()
     return rng
