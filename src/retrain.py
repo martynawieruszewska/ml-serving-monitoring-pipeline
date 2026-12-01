@@ -1,10 +1,10 @@
-import joblib
 import pandas as pd
 
-from src.config import ID_COLUMN, LABELED_TRAFFIC_PATH, MODEL_PATH, TARGET, TRAINING_DATA_PATH
+from src.config import ID_COLUMN, LABELED_TRAFFIC_PATH, TARGET, TRAINING_DATA_PATH
 from src.drift import (
     check_drift,
 )
+from src.model_store import save_model
 from src.preprocessing import (
     build_pipeline,
 )
@@ -32,9 +32,9 @@ def retrain():
     pipeline = build_pipeline()
     pipeline.fit(X, y)
 
-    joblib.dump(pipeline, MODEL_PATH)
+    version = save_model(pipeline)
     df.to_csv(TRAINING_DATA_PATH, index=False)
-    print("Model retrained and saved")
+    print(f"Model retrained and saved as version {version}")
 
 
 if __name__ == "__main__":

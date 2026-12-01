@@ -6,6 +6,7 @@ RAW_DATA_PATH = ROOT / "data" / "raw" / "WA_Fn-UseC_-Telco-Customer-Churn.csv"
 
 MODELS_DIR = ROOT / "models"
 MODEL_PATH = MODELS_DIR / "model.pkl"
+MODEL_METADATA_PATH = MODELS_DIR / "model_metadata.json"
 
 REPORTS_DIR = ROOT / "reports"
 METRICS_PATH = REPORTS_DIR / "metrics.json"

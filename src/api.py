@@ -1,12 +1,12 @@
-import joblib
 import pandas as pd
 from fastapi import FastAPI
 
-from src.config import MODEL_PATH, THRESHOLD
+from src.config import THRESHOLD
 from src.db import init_db, log_prediction
+from src.model_store import load_model
 from src.schemas import CustomerFeatures
 
-model = joblib.load(MODEL_PATH)
+model, model_version = load_model()
 app = FastAPI(title="ml-serving-monitoring-pipeline")
 init_db()
 
@@ -17,5 +17,5 @@ def predict(features: CustomerFeatures):
     df = pd.DataFrame([data])
     proba = float(model.predict_proba(df)[0, 1])
     churn = proba >= THRESHOLD
-    log_prediction(data, proba, churn)
-    return {"churn_probability": round(proba, 4), "churn": churn}
+    log_prediction(data, proba, churn, model_version)
+    return {"churn_probability": round(proba, 4), "churn": churn, "model_version": model_version}

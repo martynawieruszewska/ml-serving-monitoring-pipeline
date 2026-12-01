@@ -5,26 +5,35 @@ import pandas as pd
 from scipy.stats import ks_2samp
 
 from src.config import DB_PATH, DRIFT_P_VALUE_THRESHOLD, NUMERIC_FEATURES, TRAINING_DATA_PATH
-from src.preprocessing import (
-    clean_data,
-)
+from src.model_store import current_model_version
+from src.preprocessing import clean_data
 
 
-def load_logged_inputs() -> pd.DataFrame:
+def load_logged_inputs(model_version: str) -> pd.DataFrame:
     with sqlite3.connect(DB_PATH) as conn:
-        rows = conn.execute("""
+        rows = conn.execute(
+            """
             SELECT
                 input_json
             FROM predictions
-        """).fetchall()
+            WHERE model_version = ?
+            """,
+            (model_version,),
+        ).fetchall()
 
     records = [json.loads(row[0]) for row in rows]
     return pd.DataFrame(records)
 
 
 def check_drift() -> dict:
+    model_version = current_model_version()
+    logged = load_logged_inputs(model_version)
+
+    if logged.empty:
+        print(f"No predictions logged for model {model_version} yet. If you just retrained, restart the API.")
+        return {}
+
     reference = clean_data(pd.read_csv(TRAINING_DATA_PATH))
-    logged = load_logged_inputs()
 
     results = {}
 
