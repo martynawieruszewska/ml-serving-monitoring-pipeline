@@ -7,6 +7,7 @@ RAW_DATA_PATH = ROOT / "data" / "raw" / "WA_Fn-UseC_-Telco-Customer-Churn.csv"
 MODELS_DIR = ROOT / "models"
 MODEL_PATH = MODELS_DIR / "model.pkl"
 MODEL_METADATA_PATH = MODELS_DIR / "model_metadata.json"
+MODEL_ARCHIVE_DIR = MODELS_DIR / "archive"
 
 REPORTS_DIR = ROOT / "reports"
 METRICS_PATH = REPORTS_DIR / "metrics.json"
@@ -40,6 +41,7 @@ BINARY_FEATURES = ["SeniorCitizen"]
 RANDOM_STATE = 42
 PRODUCTION_SIZE = 0.2
 TEST_SIZE = 0.25
+HOLDOUT_SIZE = 0.25
 
 DB_PATH = ROOT / "data" / "predictions.db"
 API_URL = "http://127.0.0.1:8000/predict"
