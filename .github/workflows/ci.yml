@@ -18,3 +18,10 @@ jobs:
       - run: ruff check .
       - run: ruff format --check .
       - run: pytest
+
+  docker-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t ml-serving-pipeline .
+      - run: docker run --rm ml-serving-pipeline python -c "import src.train, src.drift, src.retrain, src.simulate_traffic"
