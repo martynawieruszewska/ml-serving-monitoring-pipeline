@@ -4,12 +4,15 @@ import sqlite3
 import pandas as pd
 from scipy.stats import ks_2samp
 
+from src.checks import require_file
 from src.config import DB_PATH, DRIFT_P_VALUE_THRESHOLD, MIN_LOGGED_PREDICTIONS, NUMERIC_FEATURES, TRAINING_DATA_PATH
 from src.model_store import current_model_version
 from src.preprocessing import clean_data
 
 
 def load_logged_inputs(model_version: str) -> pd.DataFrame:
+    require_file(DB_PATH, "Start the API (uvicorn src.api:app) and send traffic first: python -m src.simulate_traffic")
+
     with sqlite3.connect(DB_PATH) as conn:
         rows = conn.execute(
             """

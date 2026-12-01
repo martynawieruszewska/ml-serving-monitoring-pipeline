@@ -1,6 +1,7 @@
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
+from src.checks import require_file
 from src.config import HOLDOUT_SIZE, ID_COLUMN, LABELED_TRAFFIC_PATH, RANDOM_STATE, TARGET, TRAINING_DATA_PATH
 from src.drift import (
     check_drift,
@@ -19,6 +20,8 @@ def split_features_target(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series]:
 
 
 def load_labeled_traffic() -> tuple[pd.DataFrame, pd.DataFrame]:
+    require_file(LABELED_TRAFFIC_PATH, "Generate labeled traffic first: python -m src.simulate_traffic")
+
     labeled = pd.read_csv(LABELED_TRAFFIC_PATH)
     return train_test_split(labeled, test_size=HOLDOUT_SIZE, stratify=labeled[TARGET], random_state=RANDOM_STATE)
 
