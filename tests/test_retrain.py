@@ -167,6 +167,9 @@ def test_drift_promotes_challenger_better_than_champion(paths):
     features = paths["labeled_df"].drop(columns=[ID_COLUMN, TARGET])
     assert model.predict_proba(features).shape == (len(features), 2)
     assert archived_models(paths) == [f"model_{version}.pkl"]
+    metadata = json.loads(paths["metadata"].read_text())
+    assert "roc_auc" in metadata["metrics"]
+    assert (paths["archive"] / f"model_{version}.json").exists()
 
     labeled_train, holdout = retrain.load_labeled_traffic()
     saved = pd.read_csv(paths["training"])
