@@ -101,3 +101,15 @@ def test_check_drift_runs_at_exactly_min_logged_predictions(rng):
     results = drift.check_drift()
 
     assert results["MonthlyCharges"]
+
+
+def test_load_logged_inputs_exits_without_creating_database_when_missing(tmp_path, monkeypatch):
+    # Checks that a missing predictions DB gives SystemExit naming DB_PATH and is not silently created empty by sqlite3.connect.
+    missing = tmp_path / "missing_predictions.db"
+    monkeypatch.setattr(drift, "DB_PATH", missing)
+
+    with pytest.raises(SystemExit) as excinfo:
+        drift.load_logged_inputs("v1")
+
+    assert str(missing) in str(excinfo.value)
+    assert not missing.exists()

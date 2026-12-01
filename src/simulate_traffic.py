@@ -3,6 +3,7 @@ import argparse
 import httpx
 import pandas as pd
 
+from src.checks import require_file
 from src.config import API_URL, ID_COLUMN, LABELED_TRAFFIC_PATH, PRODUCTION_DATA_PATH, TARGET, THRESHOLD
 
 
@@ -45,8 +46,7 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     args = parse_args()
 
-    if not PRODUCTION_DATA_PATH.exists():
-        raise SystemExit(f"{PRODUCTION_DATA_PATH} not found. Run python -m src.train first.")
+    require_file(PRODUCTION_DATA_PATH, "Run python -m src.train first.")
 
     traffic = pd.read_csv(PRODUCTION_DATA_PATH)
     if args.limit is not None:

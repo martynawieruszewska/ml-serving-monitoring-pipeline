@@ -230,3 +230,14 @@ def test_load_labeled_traffic_splits_into_disjoint_stratified_reproducible_sets(
     assert set(holdout[TARGET]) == {"Yes", "No"}
     pd.testing.assert_frame_equal(labeled_train, labeled_train_again)
     pd.testing.assert_frame_equal(holdout, holdout_again)
+
+
+def test_load_labeled_traffic_exits_when_file_is_missing(tmp_path, monkeypatch):
+    # Checks that load_labeled_traffic() stops with SystemExit naming LABELED_TRAFFIC_PATH when no labeled traffic has been generated.
+    missing = tmp_path / "missing_labeled_traffic.csv"
+    monkeypatch.setattr(retrain, "LABELED_TRAFFIC_PATH", missing)
+
+    with pytest.raises(SystemExit) as excinfo:
+        retrain.load_labeled_traffic()
+
+    assert str(missing) in str(excinfo.value)

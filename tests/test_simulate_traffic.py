@@ -198,3 +198,16 @@ def test_send_traffic_raises_on_api_error(monkeypatch, status_code):
 
     with pytest.raises(httpx.HTTPStatusError):
         send_traffic(make_traffic_df(), TEST_URL)
+
+
+def test_main_exits_when_production_data_is_missing(tmp_path, monkeypatch):
+    # Checks that simulate_traffic.main() stops with SystemExit naming PRODUCTION_DATA_PATH before sending any traffic.
+    missing = tmp_path / "missing_production_traffic.csv"
+    monkeypatch.setattr(simulate_traffic, "PRODUCTION_DATA_PATH", missing)
+    monkeypatch.setattr(simulate_traffic, "LABELED_TRAFFIC_PATH", tmp_path / "labeled_traffic.csv")
+    monkeypatch.setattr("sys.argv", ["simulate_traffic"])
+
+    with pytest.raises(SystemExit) as excinfo:
+        simulate_traffic.main()
+
+    assert str(missing) in str(excinfo.value)

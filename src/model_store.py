@@ -5,6 +5,7 @@ from pathlib import Path
 import joblib
 from sklearn.pipeline import Pipeline
 
+from src.checks import require_file
 from src.config import MODEL_ARCHIVE_DIR, MODEL_METADATA_PATH, MODEL_PATH, MODELS_DIR
 
 
@@ -29,9 +30,13 @@ def save_model(pipeline: Pipeline, metrics: dict) -> str:
 
 
 def current_model_version() -> str:
+    require_file(MODEL_METADATA_PATH, "Train a model first: python -m src.train")
+
     with open(MODEL_METADATA_PATH) as f:
         return json.load(f)["model_version"]
 
 
 def load_model() -> tuple[Pipeline, str]:
+    require_file(MODEL_PATH, "Train a model first: python -m src.train")
+
     return joblib.load(MODEL_PATH), current_model_version()

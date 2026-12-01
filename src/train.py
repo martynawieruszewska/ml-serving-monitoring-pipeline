@@ -3,6 +3,7 @@ import json
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
+from src.checks import require_file
 from src.config import (
     ID_COLUMN,
     METRICS_PATH,
@@ -24,6 +25,8 @@ from src.preprocessing import (
 
 
 def main() -> None:
+    require_file(RAW_DATA_PATH, "Download it from Kaggle: blastchar/telco-customer-churn")
+
     df = pd.read_csv(RAW_DATA_PATH)
 
     df_model, df_production = train_test_split(
