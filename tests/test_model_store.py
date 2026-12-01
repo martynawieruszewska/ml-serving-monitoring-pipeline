@@ -74,3 +74,19 @@ def test_save_model_archives_versioned_copy_that_predicts_like_saved_pipeline(pa
     archived_metadata_path = paths["archive"] / f"model_{version}.json"
     assert archived_metadata_path.exists()
     assert json.loads(archived_metadata_path.read_text()) == json.loads(paths["metadata"].read_text())
+
+
+def test_current_model_version_exits_when_metadata_is_missing(paths):
+    # Checks that current_model_version() stops with SystemExit naming MODEL_METADATA_PATH when no model has been trained yet.
+    with pytest.raises(SystemExit) as excinfo:
+        model_store.current_model_version()
+
+    assert str(paths["metadata"]) in str(excinfo.value)
+
+
+def test_load_model_exits_when_model_is_missing(paths):
+    # Checks that load_model() stops with SystemExit naming MODEL_PATH when model.pkl does not exist.
+    with pytest.raises(SystemExit) as excinfo:
+        model_store.load_model()
+
+    assert str(paths["model"]) in str(excinfo.value)
