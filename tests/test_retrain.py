@@ -74,7 +74,7 @@ def paths(tmp_path, monkeypatch):
     }
 
 
-def log_traffic(df, monthly_factor=1.0):
+def log_traffic(df, monthly_factor=1.0, model_version="v1"):
     for row in df.itertuples(index=False):
         db.log_prediction(
             {
@@ -84,7 +84,7 @@ def log_traffic(df, monthly_factor=1.0):
             },
             0.5,
             False,
-            model_version="v1",
+            model_version=model_version,
         )
 
 
@@ -131,3 +131,14 @@ def test_load_combined_data_after_retrain_does_not_duplicate_rows(paths):
     assert not combined[ID_COLUMN].duplicated().any()
     assert len(combined) == len(saved) == len(expected_ids(paths))
     assert set(NUMERIC_FEATURES) <= set(combined.columns)
+
+
+def test_no_logs_for_current_version_leaves_model_and_training_data_untouched(paths):
+    # Shifted traffic exists only for an old model version, so it must not trigger retraining of "v1".
+    log_traffic(paths["training_df"], monthly_factor=2.0, model_version="v0")
+    training_before = paths["training"].read_bytes()
+
+    retrain.retrain()
+
+    assert not paths["model"].exists()
+    assert paths["training"].read_bytes() == training_before

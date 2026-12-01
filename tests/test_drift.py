@@ -31,13 +31,13 @@ def rng(tmp_path, monkeypatch):
     return rng
 
 
-def log_traffic(tenure, monthly):
+def log_traffic(tenure, monthly, model_version="v1"):
     for t, m in zip(tenure, monthly):
         db.log_prediction(
             {"tenure": int(t), "MonthlyCharges": float(m), "TotalCharges": float(t * m)},
             0.5,
             False,
-            model_version="v1",
+            model_version=model_version,
         )
 
 
@@ -61,3 +61,23 @@ def test_drift_detected_when_monthly_charges_shift(rng):
     results = drift.check_drift()
 
     assert results["MonthlyCharges"]
+
+
+def test_drift_ignores_logs_from_other_model_version(rng):
+    # Shifted traffic logged by an old model must not count towards drift of the current model ("v1").
+    tenure = rng.integers(0, 73, size=500)
+    log_traffic(tenure, rng.uniform(20, 120, size=500) * 2, model_version="v0")
+    log_traffic(tenure, rng.uniform(20, 120, size=500), model_version="v1")
+
+    results = drift.check_drift()
+
+    assert not results["MonthlyCharges"]
+
+
+def test_check_drift_returns_empty_dict_when_current_version_has_no_logs(rng):
+    tenure = rng.integers(0, 73, size=500)
+    log_traffic(tenure, rng.uniform(20, 120, size=500) * 2, model_version="v0")
+
+    results = drift.check_drift()
+
+    assert results == {}
